@@ -4,11 +4,13 @@ set -e
 CONFIG_PATH=/data/options.json
 
 # Ensure persistent storage for both server keys (/data) and API database (/data/api)
-mkdir -p /data/api
+mkdir -p /data/api /app/data
 
-# Symlink /app/data to persistent /data/api so SQLite and runtime files survive restarts
-rm -rf /app/data
-ln -s /data/api /app/data
+# Copy any initial files if /data/api is empty, then bind-mount /data/api over /app/data
+if [ -z "$(ls -A /data/api)" ] && [ -n "$(ls -A /app/data)" ]; then
+    cp -a /app/data/. /data/api/
+fi
+mount --bind /data/api /app/data
 
 export RUSTDESK_API_RUSTDESK_ID_SERVER=$(jq -r '.id_server' $CONFIG_PATH)
 export RUSTDESK_API_RUSTDESK_RELAY_SERVER=$(jq -r '.relay_server' $CONFIG_PATH)
