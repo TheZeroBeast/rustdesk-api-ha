@@ -3,14 +3,13 @@ set -e
 
 CONFIG_PATH=/data/options.json
 
-# Ensure persistent storage for both server keys (/data) and API database (/data/api)
+# Ensure persistent directory exists on HA's /data volume
 mkdir -p /data/api /app/data
 
-# Copy any initial files if /data/api is empty, then bind-mount /data/api over /app/data
-if [ -z "$(ls -A /data/api)" ] && [ -n "$(ls -A /app/data)" ]; then
-    cp -a /app/data/. /data/api/
-fi
-mount --bind /data/api /app/data
+# Symlink the SQLite database file directly into /data/api
+touch /data/api/rustdesk.db
+rm -f /app/data/rustdesk.db /app/data/rustdesk.db-wal /app/data/rustdesk.db-shm
+ln -s /data/api/rustdesk.db /app/data/rustdesk.db
 
 export RUSTDESK_API_RUSTDESK_ID_SERVER=$(jq -r '.id_server' $CONFIG_PATH)
 export RUSTDESK_API_RUSTDESK_RELAY_SERVER=$(jq -r '.relay_server' $CONFIG_PATH)
