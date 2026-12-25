@@ -1,3 +1,7 @@
+## 1.0.7
+
+- Fix SQLite persistence by symlinking `db.sqlite3` and restoring all files in `/data/api` into `/app/data` on startup so users, address books, and device logs survive add-on restarts.
+
 ## 1.0.6
 
 - Persist SQLite database (`rustdesk.db`) to `/data/api` so users, address books, and device logs survive add-on restarts.
