@@ -1,52 +1,16 @@
-#!/bin/sh
-set -e
+## 1.0.8
 
-CONFIG_PATH=/data/options.json
+- Fix SQLite database persistence by symlinking the correct database file (`rustdeskapi.db`) to `/data/api`.
+- Set default API and Web Admin language to English (`RUSTDESK_API_LANG=en`).
 
-# Ensure persistent directory exists on HA's /data volume
-mkdir -p /data/api /app/data
+## 1.0.7
 
-# 1. Restore any existing files from /data/api into /app/data as symlinks
-for f in /data/api/*; do
-    [ -e "$f" ] || continue
-    fname=$(basename "$f")
-    rm -rf "/app/data/$fname"
-    ln -s "$f" "/app/data/$fname"
-done
+- Fix SQLite persistence by symlinking `db.sqlite3` and restoring all files in `/data/api` into `/app/data` on startup so users, address books, and device logs survive add-on restarts.
 
-# 2. Pre-create and symlink the exact SQLite database file (rustdeskapi.db)
-if [ ! -e /data/api/rustdeskapi.db ]; then
-    touch /data/api/rustdeskapi.db
-    rm -f /app/data/rustdeskapi.db
-    ln -s /data/api/rustdeskapi.db /app/data/rustdeskapi.db
-fi
+## 1.0.6
 
-export RUSTDESK_API_RUSTDESK_ID_SERVER=$(jq -r '.id_server' $CONFIG_PATH)
-export RUSTDESK_API_RUSTDESK_RELAY_SERVER=$(jq -r '.relay_server' $CONFIG_PATH)
-export RUSTDESK_API_RUSTDESK_API_SERVER=$(jq -r '.api_server' $CONFIG_PATH)
-export RELAY=$(jq -r '.relay_server' $CONFIG_PATH)
+- Persist SQLite database (`rustdesk.db`) to `/data/api` so users, address books, and device logs survive add-on restarts.
 
-ENCRYPTED=$(jq -r '.encrypted_only' $CONFIG_PATH)
-if [ "$ENCRYPTED" = "true" ]; then
-    export ENCRYPTED_ONLY=1
-else
-    export ENCRYPTED_ONLY=0
-fi
+## 1.0.5
 
-MUST_LOGIN_VAL=$(jq -r '.must_login' $CONFIG_PATH)
-if [ "$MUST_LOGIN_VAL" = "true" ]; then
-    export MUST_LOGIN=Y
-else
-    export MUST_LOGIN=N
-fi
-
-JWT=$(jq -r '.jwt_key // empty' $CONFIG_PATH)
-if [ -n "$JWT" ]; then
-    export RUSTDESK_API_JWT_KEY="$JWT"
-fi
-
-# Point API to the auto-generated public key in /data
-export RUSTDESK_API_KEY_FILE=/data/id_ed25519.pub
-
-# Hand over process supervision to s6-overlay
-exec /init
+- Initial release of all-in-one RustDesk ID/Relay Server, API, Web Admin, and Web Client.
