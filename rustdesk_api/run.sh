@@ -6,10 +6,20 @@ CONFIG_PATH=/data/options.json
 # Ensure persistent directory exists on HA's /data volume
 mkdir -p /data/api /app/data
 
-# Symlink the SQLite database file directly into /data/api
-touch /data/api/rustdesk.db
-rm -f /app/data/rustdesk.db /app/data/rustdesk.db-wal /app/data/rustdesk.db-shm
-ln -s /data/api/rustdesk.db /app/data/rustdesk.db
+# 1. Restore all previously saved database/runtime files from /data/api into /app/data as symlinks
+for f in /data/api/*; do
+    [ -e "$f" ] || continue
+    fname=$(basename "$f")
+    rm -rf "/app/data/$fname"
+    ln -s "$f" "/app/data/$fname"
+done
+
+# 2. Pre-create and symlink the default SQLite database file (db.sqlite3) if it doesn't exist yet
+if [ ! -e /data/api/db.sqlite3 ]; then
+    touch /data/api/db.sqlite3
+    rm -f /app/data/db.sqlite3
+    ln -s /data/api/db.sqlite3 /app/data/db.sqlite3
+fi
 
 export RUSTDESK_API_RUSTDESK_ID_SERVER=$(jq -r '.id_server' $CONFIG_PATH)
 export RUSTDESK_API_RUSTDESK_RELAY_SERVER=$(jq -r '.relay_server' $CONFIG_PATH)
