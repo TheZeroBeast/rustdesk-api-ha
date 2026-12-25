@@ -6,7 +6,7 @@ CONFIG_PATH=/data/options.json
 # Ensure persistent directory exists on HA's /data volume
 mkdir -p /data/api /app/data
 
-# 1. Restore all previously saved database/runtime files from /data/api into /app/data as symlinks
+# 1. Restore any existing files from /data/api into /app/data as symlinks
 for f in /data/api/*; do
     [ -e "$f" ] || continue
     fname=$(basename "$f")
@@ -14,11 +14,11 @@ for f in /data/api/*; do
     ln -s "$f" "/app/data/$fname"
 done
 
-# 2. Pre-create and symlink the default SQLite database file (db.sqlite3) if it doesn't exist yet
-if [ ! -e /data/api/db.sqlite3 ]; then
-    touch /data/api/db.sqlite3
-    rm -f /app/data/db.sqlite3
-    ln -s /data/api/db.sqlite3 /app/data/db.sqlite3
+# 2. Pre-create and symlink the exact SQLite database file (rustdeskapi.db)
+if [ ! -e /data/api/rustdeskapi.db ]; then
+    touch /data/api/rustdeskapi.db
+    rm -f /app/data/rustdeskapi.db
+    ln -s /data/api/rustdeskapi.db /app/data/rustdeskapi.db
 fi
 
 export RUSTDESK_API_RUSTDESK_ID_SERVER=$(jq -r '.id_server' $CONFIG_PATH)
