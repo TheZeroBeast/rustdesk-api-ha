@@ -1,3 +1,7 @@
+## 1.0.9
+
+- Fixed windows file CR issues.
+
 ## 1.0.8
 
 - Fix SQLite database persistence by symlinking the correct database file (`rustdeskapi.db`) to `/data/api`.
